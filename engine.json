@@ -1,0 +1,163 @@
+{
+  "engine": {
+    "name": "pt-nationality-eligibility",
+    "version": "1.0.0",
+    "jurisdiction": "PT",
+    "scope": "Atribuicao de nacionalidade - filhos de portugueses",
+    "notes": [
+      "Regras extraidas do 'Mapa de decisao' (8 exemplos).",
+      "Este motor e informativo e nao substitui aconselhamento juridico."
+    ]
+  },
+  "variables": {
+    "mae_portuguesa": {
+      "type": "boolean"
+    },
+    "pai_portugues": {
+      "type": "boolean"
+    },
+    "pais_casados_no_registro": {
+      "type": "boolean"
+    },
+    "declarou_nascimento": {
+      "type": "enum",
+      "values": [
+        "MAE",
+        "PAI",
+        "OUTRO",
+        "NAO_SEI"
+      ]
+    },
+    "registro_antes_1_ano": {
+      "type": "boolean"
+    },
+    "nascimento_em_ou_apos_1978_04_01": {
+      "type": "boolean"
+    },
+    "nascimento_antes_1978_04_01": {
+      "type": "boolean",
+      "derived_from": "NOT nascimento_em_ou_apos_1978_04_01"
+    },
+    "filiacao_paterna_estabelecida": {
+      "type": "boolean"
+    },
+    "filiacao_materna_estabelecida": {
+      "type": "boolean"
+    }
+  },
+  "rules": [
+    {
+      "id": "R1_via_mae_portuguesa_quando_mae_declarou",
+      "priority": 100,
+      "when": "mae_portuguesa == true AND declarou_nascimento == 'MAE' AND filiacao_materna_estabelecida == true",
+      "then": {
+        "direito": "SIM",
+        "via": "MAE",
+        "acao": null,
+        "explicacao": "Mae portuguesa consta e a filiacao materna esta estabelecida; atribuicao via mae."
+      }
+    },
+    {
+      "id": "R2_via_pai_portugues_pais_nao_casados_registro_depois_1_ano",
+      "priority": 90,
+      "when": "pai_portugues == true AND pais_casados_no_registro == false AND registro_antes_1_ano == false AND filiacao_paterna_estabelecida == true AND filiacao_materna_estabelecida == false",
+      "then": {
+        "direito": "SIM",
+        "via": "PAI",
+        "acao": null,
+        "explicacao": "Pai portugues com filiacao paterna estabelecida (pais nao casados e registro apos 1 ano)."
+      }
+    },
+    {
+      "id": "R3_via_pai_portugues_pais_nao_casados_registro_antes_1_ano_nasc_apos_1978",
+      "priority": 85,
+      "when": "pai_portugues == true AND pais_casados_no_registro == false AND registro_antes_1_ano == true AND nascimento_em_ou_apos_1978_04_01 == true AND filiacao_paterna_estabelecida == true AND filiacao_materna_estabelecida == true",
+      "then": {
+        "direito": "SIM",
+        "via": "PAI",
+        "acao": null,
+        "explicacao": "Pai portugues; pais nao casados; registro antes de 1 ano; nascimento em/após 01/04/1978."
+      }
+    },
+    {
+      "id": "R4_pais_casados_um_portugues_outro_nao_portugues",
+      "priority": 80,
+      "when": "pais_casados_no_registro == true AND ( (pai_portugues == true AND mae_portuguesa == false) OR (pai_portugues == false AND mae_portuguesa == true) ) AND filiacao_paterna_estabelecida == true AND filiacao_materna_estabelecida == true",
+      "then": {
+        "direito": "SIM",
+        "via": "PAI_OU_MAE",
+        "acao": null,
+        "explicacao": "Com casamento e um dos pais portugues(a), atribuicao segue pela linha do progenitor portugues."
+      }
+    },
+    {
+      "id": "R5_mae_portuguesa_pai_nao_portugues_nao_casados_nasc_antes_1978_exigencia_maternidade",
+      "priority": 70,
+      "when": "mae_portuguesa == true AND pai_portugues == false AND pais_casados_no_registro == false AND nascimento_em_ou_apos_1978_04_01 == false AND filiacao_paterna_estabelecida == true AND filiacao_materna_estabelecida == false",
+      "then": {
+        "direito": "EXIGENCIA",
+        "via": "MAE",
+        "acao": "ESTABELECER_MATERNIDADE_PORTUGUESA",
+        "explicacao": "Mae portuguesa; pais nao casados; nascimento antes de 01/04/1978: necessidade de estabelecer maternidade portuguesa."
+      }
+    },
+    {
+      "id": "R6_mae_portuguesa_pai_nao_portugues_nao_casados_registro_antes_1_ano_nasc_apos_1978",
+      "priority": 65,
+      "when": "mae_portuguesa == true AND pai_portugues == false AND pais_casados_no_registro == false AND registro_antes_1_ano == true AND nascimento_em_ou_apos_1978_04_01 == true AND filiacao_materna_estabelecida == true",
+      "then": {
+        "direito": "SIM",
+        "via": "MAE",
+        "acao": null,
+        "explicacao": "Mae portuguesa; pais nao casados; registro antes de 1 ano; nascimento em/após 01/04/1978."
+      }
+    },
+    {
+      "id": "R7_mae_portuguesa_pai_nao_portugues_nao_casados_registro_depois_1_ano_exigencia_maternidade",
+      "priority": 60,
+      "when": "mae_portuguesa == true AND pai_portugues == false AND pais_casados_no_registro == false AND registro_antes_1_ano == false AND filiacao_materna_estabelecida == false",
+      "then": {
+        "direito": "EXIGENCIA",
+        "via": "MAE",
+        "acao": "ESTABELECER_MATERNIDADE_PORTUGUESA",
+        "explicacao": "Mae portuguesa; pais nao casados; registro apos 1 ano: exigencia para estabelecer maternidade portuguesa."
+      }
+    },
+    {
+      "id": "R8_pai_portugues_mae_nao_portugues_nao_casados_exigencia_paternidade",
+      "priority": 55,
+      "when": "pai_portugues == true AND mae_portuguesa == false AND pais_casados_no_registro == false AND filiacao_paterna_estabelecida == false AND filiacao_materna_estabelecida == true",
+      "then": {
+        "direito": "EXIGENCIA",
+        "via": "PAI",
+        "acao": "ESTABELECER_PATERNIDADE_PORTUGUESA",
+        "explicacao": "Pai portugues; pais nao casados; paternidade nao estabelecida: exigencia para estabelecer paternidade portuguesa."
+      }
+    },
+    {
+      "id": "R_FALLBACK",
+      "priority": 0,
+      "when": "true",
+      "then": {
+        "direito": "NAO_DETERMINADO",
+        "via": null,
+        "acao": "COLETAR_MAIS_INFORMACOES",
+        "explicacao": "Caso fora dos 8 cenarios do mapa. Precisamos de mais detalhes/documentos."
+      }
+    }
+  ],
+  "actions_catalog": {
+    "ESTABELECER_MATERNIDADE_PORTUGUESA": {
+      "label": "Estabelecer maternidade portuguesa",
+      "description": "Procedimento complementar (administrativo/judicial) para comprovar/estabelecer a maternidade portuguesa."
+    },
+    "ESTABELECER_PATERNIDADE_PORTUGUESA": {
+      "label": "Estabelecer paternidade portuguesa",
+      "description": "Procedimento complementar (administrativo/judicial) para comprovar/estabelecer a paternidade portuguesa."
+    },
+    "COLETAR_MAIS_INFORMACOES": {
+      "label": "Coletar mais informacoes",
+      "description": "Perguntas adicionais para cobrir cenarios fora do mapa e/ou inconsistencias documentais."
+    }
+  }
+}
